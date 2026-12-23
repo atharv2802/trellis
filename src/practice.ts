@@ -83,7 +83,7 @@ function sample(): Store {
   const goal = (owner: string, title: string, area: string, by: string, why: string, more = {}) =>
     add(owner, { kind: 'goal', title, area, by, why, steps: [], ...more })
   const steps = (...list: string[]) => ({
-    steps: list.map((s) => ({ title: s.replace('*', ''), done: s.startsWith('*') })),
+    steps: list.map((s) => ({ title: s.replace(/^\*/, ''), done: s.startsWith('*') })),
   })
   goal(k, 'Run a half marathon', 'Body', 'October', 'To feel strong, not just tired.', {
     ...steps(
