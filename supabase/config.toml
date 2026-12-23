@@ -1,0 +1,6 @@
+# Trellis lives in Tandem's Supabase project. Never run "config push" or "db push" from here:
+# sign-in settings and the migration history belong to Tandem. See README.md.
+project_id = "trellis"
+
+[functions.trellis-news]
+verify_jwt = false # see the note in the function
