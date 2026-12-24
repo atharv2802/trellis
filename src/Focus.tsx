@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 import {
   CalendarDays,
   Clock,
@@ -161,9 +161,17 @@ export function Left({ session }: { session: Session }) {
 }
 
 /* ---------- the top of the page ---------- */
-export function FocusScene({ session }: { session: Session | null }) {
-  const { p, me } = useTrellis()
-  useBeat(session)
+/* One sky for every page, so that it can glide from one to the next. Focus grows a tree in it. */
+export function FocusSky({
+  session,
+  garden,
+}: {
+  session: Session | null
+  garden: ComponentProps<typeof Scene>
+}) {
+  const { p, me, page } = useTrellis()
+  useBeat(page === 'Focus' ? session : null)
+  if (page !== 'Focus') return <Scene {...garden} />
   const focusing = session?.phase === 'focus'
   const grown = session ? (focusing ? share(session) : 1) : 0
   const percent = session ? Math.floor(share(session) * 100) : 0

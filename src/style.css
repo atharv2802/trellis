@@ -1614,7 +1614,8 @@ dialog::backdrop {
   --h: 340px;
 }
 .sub :is(.orb, .scene .tale) {
-  display: none;
+  opacity: 0;
+  visibility: hidden;
 }
 .sub .isle {
   width: 285px;
@@ -4311,5 +4312,179 @@ input.whyin::placeholder {
   }
   .focusbars {
     gap: 6px;
+  }
+}
+
+/* The maker signs the foot of the page. */
+.maker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin: -24px auto 26px;
+  text-decoration: none;
+  border-radius: 20px;
+}
+footer + .maker {
+  margin-top: 14px;
+}
+.maker > svg {
+  width: 100px;
+}
+.maker > span {
+  position: relative;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: #fffaf0;
+  color: #1e2b3a;
+  box-shadow: 0 3px 16px #1e2b3a24;
+}
+.maker > span::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: calc(50% - 10px);
+  border: 10px solid transparent;
+  border-right-color: #fffaf0;
+  border-left: 0;
+}
+.maker b {
+  display: block;
+  font:
+    720 15px 'Manrope Variable',
+    sans-serif;
+}
+.maker small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #4c5c66;
+}
+.maker small svg {
+  width: 14px;
+  fill: currentColor;
+}
+.maker:hover small {
+  text-decoration: underline;
+}
+.maker .look {
+  fill: #1e2b3a;
+}
+.maker .glasses,
+.maker .tassel,
+.maker .shine,
+.maker .rings,
+.maker .sprout {
+  fill: none;
+  stroke: #1e2b3a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.maker .shine {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.maker .tassel {
+  stroke: #f5b83d;
+}
+.maker .beak {
+  fill: #f5b83d;
+}
+.maker .owl {
+  fill: #b57a4f;
+}
+.maker .wing {
+  fill: #8f5a3a;
+  transform-origin: 85px 62px;
+}
+.maker .plume {
+  fill: #ffeed6;
+}
+.maker .cap {
+  fill: #33478f;
+}
+.maker .board {
+  fill: #4a63bd;
+}
+.maker .stump {
+  fill: #8a6450;
+}
+.maker .rings {
+  stroke: #b98d6f;
+}
+.maker .lid {
+  fill: #cfdae2;
+}
+.maker .base {
+  fill: #9fb0bd;
+}
+.maker .sprout {
+  fill: #35a274;
+  stroke: #35a274;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maker .wave {
+    transition: transform 0.25s;
+  }
+  .maker:is(:hover, :focus-visible, :active) .wave {
+    transform: rotate(-125deg);
+    animation: wave 0.32s 0.25s ease-in-out 5 alternate;
+  }
+  /* Up from behind the laptop as the footer scrolls into view. */
+  .maker .peek {
+    animation: peek linear backwards;
+    animation-timeline: view();
+    animation-range: entry 40% entry 100%;
+  }
+}
+@keyframes wave {
+  to {
+    transform: rotate(-98deg);
+  }
+}
+@keyframes peek {
+  from {
+    transform: translateY(46px);
+  }
+}
+
+/* One page gives way to the next, and the sky glides to its new height. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene,
+  .isle,
+  .giant,
+  .peaks,
+  .ground {
+    transition: 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+    transition-property: height, width, inset, translate;
+  }
+  .orb,
+  .scene .tale {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  .isle > * {
+    animation: opening 0.5s;
+  }
+  .nav button,
+  .mnav button {
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  /* "Opening…" shows only when that takes a moment. */
+  .opening {
+    animation: opening 0.3s 0.4s backwards;
+  }
+  .login form {
+    animation: opening 0.3s;
+  }
+}
+@keyframes opening {
+  from {
+    opacity: 0;
   }
 }
