@@ -52,6 +52,18 @@ export const Context = createContext<Trellis>(null!)
 export const useTrellis = () => useContext(Context)
 
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/* A new page is there at once, and its parts rise into place one after another. */
+export function arrive(parts: Iterable<Element>) {
+  if (still()) return
+  ;[...parts].forEach((part, i) =>
+    part.animate([{ opacity: 0, transform: 'translateY(18px)' }, {}], {
+      duration: 420,
+      delay: Math.min(i, 6) * 50,
+      easing: 'cubic-bezier(.2,.8,.2,1)',
+      fill: 'backwards',
+    }),
+  )
+}
 export const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties
 const phone = matchMedia('(max-width: 690px)')
 export function useNarrow() {

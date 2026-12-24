@@ -9,12 +9,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('Good afternoon, Kabir.')).toBeVisible()
 })
-const open = (page: Page, name: string) =>
-  page
+/* Opens a page, and waits until its parts have risen into place. */
+const open = async (page: Page, name: string) => {
+  await page
     .getByRole('navigation', { name: 'Pages' })
     .getByRole('button', { name, exact: true })
     .first()
     .click()
+  await page.evaluate(async () => {
+    const parts = [...document.querySelectorAll('.hero, main > *')]
+    await Promise.all(parts.flatMap((e) => e.getAnimations()).map((a) => a.finished))
+  })
+}
 const said = (page: Page) => page.locator('.toast.show')
 const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const block = (page: Page, name: string, day: string) =>
@@ -374,4 +380,22 @@ test('a first day with nothing filled in', async ({ page }) => {
   await expect(page.locator('.race .sprig')).toContainText('1 of 2')
   for (const name of ['Week', '2027', 'Notes', 'Me']) await open(page, name)
   await expect(page.getByRole('switch', { name: 'Water', exact: true })).toBeChecked()
+})
+
+test('the credit is on every page, above the phone navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const maker = page.getByRole('link', { name: /Developed by Atharv/ })
+  for (const name of ['Week', 'Focus', '2027', 'Notes', 'Me', 'Today']) {
+    await open(page, name)
+    await expect(page.locator('.world')).toHaveAttribute(
+      'data-page',
+      name === '2027' ? 'Year' : name,
+    )
+    await expect(maker).toHaveAttribute('href', 'https://github.com/atharv2802/trellis')
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const [link, nav] = [await maker.boundingBox(), await page.locator('.mnav').boundingBox()]
+    expect(link!.y + link!.height).toBeLessThan(nav!.y)
+    const note = (await page.locator('footer').boundingBox())!
+    expect(note.y + note.height).toBeLessThan(link!.y)
+  }
 })

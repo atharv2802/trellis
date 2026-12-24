@@ -1,4 +1,12 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
@@ -14,14 +22,15 @@ import {
 } from 'lucide-react'
 import { db, practice, showcase, sites, type App as Sibling } from './data'
 import { clock, count, format, minutes, today as currentDay } from './dates'
-import { Focus, FocusHero, FocusScene, Left, useFocus } from './Focus'
+import { Focus, FocusHero, FocusSky, Left, useFocus } from './Focus'
 import { Journal, Notes, NotesHero, type NotesTab } from './Notes'
 import { Me, MeHero } from './Me'
 import { dayOf, garden, memberRun, on, settings, type View } from './planner'
 import { startByDefault } from './push'
 import type { Line } from './reader'
-import Scene from './Scene'
+import Scene, { Maker } from './Scene'
 import {
+  arrive,
   Avatar,
   Context,
   I,
@@ -111,6 +120,7 @@ function Home({ p }: { p: Planner }) {
     return () => events.removeEventListener('refused', refused)
   }, [])
 
+  useLayoutEffect(() => arrive(document.querySelectorAll('.hero, main > *')), [page])
   function go(next: Page) {
     if (next === 'Me' || (!['Week', 'Focus'].includes(next) && view === 'both')) setView(me.id)
     setPage(next)
@@ -239,18 +249,17 @@ function Home({ p }: { p: Planner }) {
         className={'world ' + (page === 'Today' || page === 'Focus' ? '' : 'sub')}
         data-page={page}
       >
-        {page === 'Focus' ? (
-          <FocusScene session={focus.session} />
-        ) : (
-          <Scene
-            percent={mineNow.percent}
-            sprig={a.mine}
-            luna={b.mine}
-            both={a.both}
-            pours={pours}
-            lines={page === 'Today' ? tales : []}
-          />
-        )}
+        <FocusSky
+          session={focus.session}
+          garden={{
+            percent: mineNow.percent,
+            sprig: a.mine,
+            luna: b.mine,
+            both: a.both,
+            pours,
+            lines: page === 'Today' ? tales : [],
+          }}
+        />
         <div className="shell">
           <header className="head">
             <div className="apps">
@@ -329,6 +338,7 @@ function Home({ p }: { p: Planner }) {
           {showcase && (
             <footer className="note">Demo · Made-up people, kept in this browser</footer>
           )}
+          <Maker />
         </div>
       </div>
       <nav className="mnav" aria-label="Pages">
@@ -408,7 +418,7 @@ function Login() {
 }
 
 function App() {
-  const [session, setSession] = useState(practice ? 'practice' : '')
+  const [session, setSession] = useState(practice ? 'practice' : undefined)
   const planner = usePlanner()
   const trouble = useTrouble()
   useEffect(() => {
@@ -439,10 +449,11 @@ function App() {
     <div className="world" data-page="Login">
       <Scene />
       <main className="login">
-        {!session ? (
+        {/* Until it is known who is signed in, only the sky shows. */}
+        {session === undefined ? null : !session ? (
           <Login />
         ) : (
-          <div className="card">
+          <div className="card opening">
             <Word />
             <p role={trouble ? 'alert' : 'status'}>{trouble || 'Opening your planner…'}</p>
             {trouble && (
